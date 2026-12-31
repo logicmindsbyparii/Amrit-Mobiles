@@ -7,7 +7,7 @@ import { z } from "zod";
 import { prisma } from "@/backend/lib/prisma";
 import { requireAdminSession } from "@/backend/lib/auth";
 import { productSchema, slugify, specsFromLines } from "@/backend/lib/validation";
-import { uploadProductImage } from "@/backend/lib/storage";
+import { deleteUnusedImages, uploadProductImage } from "@/backend/lib/storage";
 import { refreshCatalog } from "@/backend/lib/catalog-cache";
 
 async function uniqueSlug(base: string, excludeId?: string) {
@@ -156,7 +156,9 @@ export async function quickUpdateProduct(id: string, _prev: QuickEditState, form
 export async function deleteProduct(formData: FormData) {
   await requireAdminSession();
   const id = String(formData.get("id") || "");
+  const images = await prisma.productImage.findMany({ where: { productId: id }, select: { url: true } });
   await prisma.product.delete({ where: { id } });
+  await deleteUnusedImages(images.map((i) => i.url));
   revalidatePath("/admin/products");
   refreshCatalog();
   redirect("/admin/products");
@@ -166,7 +168,8 @@ export async function deleteProductImage(formData: FormData) {
   await requireAdminSession();
   const id = String(formData.get("id") || "");
   const productId = String(formData.get("productId") || "");
-  await prisma.productImage.delete({ where: { id } });
+  const image = await prisma.productImage.delete({ where: { id } });
+  await deleteUnusedImages([image.url]);
   revalidatePath(`/admin/products/${productId}/edit`);
   refreshCatalog();
 }

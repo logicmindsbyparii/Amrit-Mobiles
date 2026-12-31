@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { ImageIcon, PlusIcon } from "./icons";
 import { Card, Field, Notice, btn, input } from "./ui";
+import { shrinkPhoto } from "@/admin/lib/shrink-photo";
 import { ConfirmSubmitButton } from "./ConfirmSubmitButton";
 
 type CategoryOption = { id: string; name: string };
@@ -206,15 +207,15 @@ export function ProductForm({
       }
     }
 
-    // 2. Attach selected files in user-arranged order
-    formData.delete("images");
-    for (const item of previews) {
-      formData.append("images", item.file);
-    }
-
-    // 3. Invoke action
     setIsSubmitting(true);
     try {
+      // 2. Attach selected files in user-arranged order, made small enough to upload
+      formData.delete("images");
+      for (const file of await Promise.all(previews.map((item) => shrinkPhoto(item.file)))) {
+        formData.append("images", file);
+      }
+
+      // 3. Invoke action
       const res = await action(formData);
       if (res && typeof res === "object" && res.error) {
         setError(res.error);
