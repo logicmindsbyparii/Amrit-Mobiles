@@ -54,3 +54,8 @@ export function timeAgo(d: Date, now = new Date()) {
   if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`;
   return formatDay(d);
 }
+
+/** A moment as an <input type="datetime-local"> value, in Indian time. */
+export function istDateTimeInput(d: Date) {
+  return new Date(d.getTime() + IST_OFFSET_MS).toISOString().slice(0, 16);
+}

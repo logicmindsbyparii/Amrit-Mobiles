@@ -10,7 +10,8 @@ import { ArrowRightIcon, HeartIcon } from "@/frontend/components/phones/icons";
 import { PhoneSearch } from "@/frontend/components/phones/PhoneSearch";
 import { BrandLogo } from "@/shared/BrandLogo";
 import { brands } from "@/shared/brands";
-import { BRANCHES, HELPLINE_DISPLAY, HELPLINE_TEL } from "@/shared/branches";
+import { useContacts } from "@/frontend/lib/contacts-context";
+import { BRANCHES } from "@/shared/branches";
 import { PHONE_CATEGORIES } from "@/shared/phone-catalog";
 import { useStoreChatLink } from "@/frontend/store/store-chat-store";
 import { useMounted } from "@/frontend/lib/use-mounted";
@@ -33,6 +34,7 @@ const isPhonesPath = (p: string) => p.startsWith("/phones") || p.startsWith("/pr
 export function SiteNav() {
   const pathname = usePathname() ?? "/";
   const chat = useStoreChatLink();
+  const { helplineDisplay, helplineTel } = useContacts();
   const mounted = useMounted();
   const cart = useCartStore((s) => s.items);
   const wish = useWishlistStore((s) => s.items);
@@ -318,11 +320,11 @@ export function SiteNav() {
             <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
           </a>
           <a
-            href={HELPLINE_TEL}
+            href={helplineTel}
             className="col-span-2 flex items-center justify-center gap-2 rounded-full border border-lime-ink/40 bg-white py-4 text-[15px] font-bold text-ink"
           >
             <PhoneIcon className="h-5 w-5 text-lime-ink" />
-            Helpline <span className="tabular-nums">{HELPLINE_DISPLAY}</span>
+            Helpline <span className="tabular-nums">{helplineDisplay}</span>
           </a>
           <Link
             href="/#stores"

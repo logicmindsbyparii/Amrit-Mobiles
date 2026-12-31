@@ -108,3 +108,13 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "success" 
     </p>
   );
 }
+
+export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-semibold text-ink">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-xs text-ink-3">{hint}</span>}
+    </label>
+  );
+}

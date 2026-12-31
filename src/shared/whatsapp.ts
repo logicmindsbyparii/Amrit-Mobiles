@@ -1,11 +1,7 @@
 // Client-safe WhatsApp helpers (no secrets). For sending order notifications
 // via the Meta Cloud API once WABA is approved, see whatsapp-server.ts.
 
-import { DEFAULT_BRANCH, type Branch } from "./branches";
-
-/** The shop's main line (orders, structured data): the city-centre branch unless overridden. */
-export const SHOP_WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || DEFAULT_BRANCH.phone!;
+import type { ChatBranch } from "./contacts";
 
 export function buildWhatsAppLink(number: string, text: string) {
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
@@ -15,9 +11,8 @@ export function buildWhatsAppLink(number: string, text: string) {
 export const DEFAULT_CHAT_MESSAGE = "Hi Amrit Mobiles {store}! I have a question.";
 
 /** A chat link to one branch, with `{store}` in the message filled in. */
-export function branchWhatsAppLink(branch: Branch, template: string = DEFAULT_CHAT_MESSAGE) {
-  const number = branch.phone ?? DEFAULT_BRANCH.phone!;
-  return buildWhatsAppLink(number, template.replaceAll("{store}", branch.name));
+export function branchWhatsAppLink(branch: Pick<ChatBranch, "name" | "whatsapp">, template: string = DEFAULT_CHAT_MESSAGE) {
+  return buildWhatsAppLink(branch.whatsapp, template.replaceAll("{store}", branch.name));
 }
 
 export type OrderMessageItem = { name: string; quantity: number; price: number };

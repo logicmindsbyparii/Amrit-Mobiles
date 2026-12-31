@@ -7,6 +7,19 @@ export const slugify = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+/** The specs box in the admin forms: one "Key: value" per line. */
+export function specsFromLines(raw: string): Record<string, string> {
+  const specs: Record<string, string> = {};
+  for (const line of raw.split("\n")) {
+    const idx = line.indexOf(":");
+    if (idx === -1) continue;
+    const key = line.slice(0, idx).trim();
+    const value = line.slice(idx + 1).trim();
+    if (key && value) specs[key] = value;
+  }
+  return specs;
+}
+
 export const categorySchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
 });
@@ -86,3 +99,42 @@ export const checkoutSchema = z.object({
   // Optional and never pre-ticked: the order goes through either way.
   marketingConsent: z.boolean().optional().default(false),
 });
+
+const rupees = (label: string) =>
+  z.coerce.number(`${label} must be a whole amount`).int(`${label} must be a whole amount`).positive(`Enter the ${label.toLowerCase()}`);
+
+export const upcomingPhoneSchema = z.object({
+  name: z.string().trim().min(1, "Enter the phone's name").max(80, "Keep the name under 80 characters"),
+  brand: z.string().trim().min(1, "Enter the brand"),
+  tagline: z.string().trim().max(120, "Keep the short line under 120 characters"),
+  description: z.string().trim().max(3000, "The description is too long"),
+  // <input type="datetime-local"> gives YYYY-MM-DDTHH:mm; launches are in Indian time.
+  launchAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/, "Pick the launch date and time")
+    .transform((v) => new Date(`${v.slice(0, 16)}:00+05:30`)),
+  colours: z
+    .string()
+    .transform((v) => [...new Set(v.split(/[\n,]/).map((c) => c.trim()).filter(Boolean))])
+    .refine((c) => c.length <= 12, "Add up to 12 colours"),
+  isActive: z.boolean(),
+  showBanner: z.boolean(),
+  showStrip: z.boolean(),
+});
+
+/** One RAM + storage size with its price, entered when a Coming Soon phone launches. */
+export const launchSizesSchema = z
+  .array(
+    z
+      .object({
+        ram: z.string().trim().max(20),
+        storage: z.string().trim().max(20),
+        price: rupees("Price"),
+        mrp: z.preprocess(blankToUndefined, rupees("MRP").optional()),
+        stock: z.preprocess(blankToUndefined, z.coerce.number("Enter the stock").int("Stock must be a whole number").min(0, "Stock can't be negative")),
+      })
+      .refine((s) => s.mrp === undefined || s.mrp >= s.price, "MRP can't be lower than the price"),
+  )
+  .min(1, "Enter the price")
+  .max(10, "Add up to 10 sizes")
+  .refine((s) => new Set(s.map((x) => `${x.ram}|${x.storage}`.toLowerCase())).size === s.length, "Two sizes have the same RAM and storage");

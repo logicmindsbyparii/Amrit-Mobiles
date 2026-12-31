@@ -12,7 +12,8 @@ import { useLenis } from "@/frontend/components/motion/SmoothScrollProvider";
 import { usePauseOffscreen } from "@/frontend/lib/use-pause-offscreen";
 import { CartIcon, PhoneIcon, WhatsAppIcon } from "@/frontend/components/icons";
 import { useStoreChatLink } from "@/frontend/store/store-chat-store";
-import { BRANCHES, HELPLINE_DISPLAY, HELPLINE_TEL } from "@/shared/branches";
+import { useContacts } from "@/frontend/lib/contacts-context";
+import { BRANCHES } from "@/shared/branches";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -120,6 +121,7 @@ const MarqueeItem = () => (
 // -------------------------------------------------------------------------
 export function CinematicFooter() {
   const chat = useStoreChatLink();
+  const { helplineDisplay, helplineTel } = useContacts();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const giantTextRef = useRef<HTMLDivElement>(null);
   usePauseOffscreen(wrapperRef);
@@ -242,14 +244,14 @@ export function CinematicFooter() {
 
                 <MagneticButton
                   as="a"
-                  href={HELPLINE_TEL}
-                  aria-label={`Call the helpline, ${HELPLINE_DISPLAY}`}
+                  href={helplineTel}
+                  aria-label={`Call the helpline, ${helplineDisplay}`}
                   className="footer-glass-pill px-10 py-5 rounded-full text-ink font-bold text-sm md:text-base flex items-center gap-3 group"
                 >
                   <PhoneIcon className="w-6 h-6 text-ink-3 group-hover:text-ink transition-colors" />
                   <span className="flex flex-col items-start leading-tight">
                     <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink-3">Helpline</span>
-                    <span className="tabular-nums">{HELPLINE_DISPLAY}</span>
+                    <span className="tabular-nums">{helplineDisplay}</span>
                   </span>
                 </MagneticButton>
               </div>
@@ -271,7 +273,7 @@ export function CinematicFooter() {
 
           {/* Bottom bar. Extra bottom padding on mobile clears BottomNav,
               which is fixed at the same viewport edge. */}
-          <div className="relative z-20 w-full pb-24 md:pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="relative z-20 w-full pb-[calc(6rem+var(--launch-strip-h,0px))] md:pb-[calc(2rem+var(--launch-strip-h,0px))] px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="text-ink-3 text-micro md:text-xs font-semibold tracking-widest uppercase order-2 md:order-1 md:flex-1">
               © {new Date().getFullYear()} Amrit Mobiles. All rights reserved.
             </div>

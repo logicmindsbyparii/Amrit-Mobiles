@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LaunchStrip } from "@/frontend/components/launch/LaunchStrip";
+import { getUpcomingPhones } from "@/backend/lib/queries";
 import { ReviewComposer } from "@/frontend/components/review/ReviewComposer";
 import { BRANCHES, REVIEW_BRANCHES } from "@/shared/branches";
 import { BrandLogo } from "@/shared/BrandLogo";
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
  * picks that branch (slugs in shared/branches.ts).
  */
 export default async function ReviewPage({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
-  const { store } = await searchParams;
+  const [{ store }, upcoming] = await Promise.all([searchParams, getUpcomingPhones()]);
   const initialBranch = REVIEW_BRANCHES.some((b) => b.slug === store) ? store! : null;
 
   return (
@@ -26,7 +28,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         className="pointer-events-none absolute inset-x-0 top-0 h-105 bg-[radial-gradient(60%_70%_at_20%_0%,color-mix(in_srgb,var(--color-lime)_22%,transparent),transparent_70%),radial-gradient(50%_60%_at_90%_10%,color-mix(in_srgb,var(--color-teal)_18%,transparent),transparent_70%)]"
       />
 
-      <main className="relative mx-auto max-w-xl px-4 pt-8 pb-12 sm:pt-12">
+      <main className="relative mx-auto max-w-xl px-4 pt-8 pb-[calc(3rem+var(--launch-strip-h,0px))] sm:pt-12">
         <header className="text-center">
           <Link href="/" className="inline-block" aria-label="Amrit Mobiles home">
             <BrandLogo className="mx-auto h-16 w-auto" />
@@ -57,6 +59,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
           </Link>
         </footer>
       </main>
+      <LaunchStrip phones={upcoming} />
     </div>
   );
 }

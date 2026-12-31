@@ -2,7 +2,7 @@
 
 import { useStageTier } from '@/frontend/lib/experience/useStageTier';
 import { useQuality } from '@/frontend/lib/experience/quality';
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { SiteNav } from '@/frontend/components/layout/SiteNav';
 import { ExperienceBackdrop } from './ui/ExperienceBackdrop';
@@ -29,12 +29,15 @@ export function Experience({
   budgetCounts = { under15: 0, under25: 0, under40: 0, flagships: 0 },
   stats,
   showcase = [],
+  banner,
 }: {
   allPhones?: ProductCardData[];
   trendingPhones?: ProductCardData[];
   budgetCounts?: { under15: number; under25: number; under40: number; flagships: number };
   stats?: { phonesInStock: number; brandCount: number; lowestPrice: number };
   showcase?: ProductCardData[];
+  /** "Coming soon" banner, shown right after the hero. */
+  banner?: ReactNode;
 }) {
   const [finalActEntered, setFinalActEntered] = useState(false);
   const chat = useStoreChatLink();
@@ -51,6 +54,16 @@ export function Experience({
     observer.observe(finalRef.current);
     return () => observer.disconnect();
   }, []);
+
+  // The launch strip sits on the phone bar below; it drops down when the bar leaves.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (finalActEntered) root.style.setProperty('--mobile-bar-h', '0px');
+    else root.style.removeProperty('--mobile-bar-h');
+    return () => {
+      root.style.removeProperty('--mobile-bar-h');
+    };
+  }, [finalActEntered]);
 
   const tier = useStageTier();
   const quality = useQuality();
@@ -92,8 +105,9 @@ export function Experience({
       )}
       <StaticHeroPoster stageReady={stageReady} lite={quality === 'lite'} />
       {load3D && <ScrollDirector />}
-      <div className="relative z-10 w-full overflow-x-clip pb-24 md:pb-0">
+      <div className="relative z-10 w-full overflow-x-clip pb-[calc(6rem+var(--launch-strip-h,0px))] md:pb-[var(--launch-strip-h,0px)]">
         <Act01Hero />
+        {banner}
         <Act02Brands brandData={brandData} />
         <Act03Why />
         <Act04Chooser allPhones={allPhones} />

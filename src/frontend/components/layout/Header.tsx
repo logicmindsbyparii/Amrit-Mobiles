@@ -9,7 +9,7 @@ import { CartIcon } from "@/frontend/components/icons";
 import { HeartIcon } from "@/frontend/components/phones/icons";
 import { BrandLogo } from "@/shared/BrandLogo";
 import { useMounted } from "@/frontend/lib/use-mounted";
-import { SHOP_TEL_LINK } from "@/frontend/lib/phone-experience-data";
+import { useContacts } from "@/frontend/lib/contacts-context";
 import { prefersReducedMotion } from "@/frontend/lib/motion";
 import { PhoneSearch } from "@/frontend/components/phones/PhoneSearch";
 
@@ -21,6 +21,7 @@ const NAV_LINKS = [
 ];
 
 export function Header() {
+  const { helplineTel } = useContacts();
   const items = useCartStore((s) => s.items);
   const wishItems = useWishlistStore((s) => s.items);
   const mounted = useMounted();
@@ -120,9 +121,9 @@ export function Header() {
               )}
             </Link>
 
-            {SHOP_TEL_LINK ? (
+            {helplineTel ? (
               <a
-                href={SHOP_TEL_LINK}
+                href={helplineTel}
                 className="hidden lg:inline-flex items-center justify-center px-7 py-3 rounded-full bg-lime text-[#2A2A2A] font-bold text-small hover:bg-lime-ink transition-colors shadow-sm"
               >
                 Order now
@@ -168,9 +169,9 @@ export function Header() {
             ))}
           </nav>
           <div className="mt-auto pt-8">
-            {SHOP_TEL_LINK ? (
+            {helplineTel ? (
               <a
-                href={SHOP_TEL_LINK}
+                href={helplineTel}
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center justify-center w-full py-4 rounded-full bg-lime text-[#2A2A2A] font-bold text-body shadow-sm active:scale-95 transition-transform"
               >

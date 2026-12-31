@@ -3,13 +3,6 @@
 // Page.html) — placeholder but realistic, structured to be easy to swap for
 // real shop content later.
 
-import { HELPLINE_DISPLAY, HELPLINE_TEL } from "@/shared/branches";
-
-// "Call" buttons ring the customer helpline.
-export const SHOP_DISPLAY_PHONE = HELPLINE_DISPLAY;
-export const SHOP_TEL_LINK = HELPLINE_TEL;
-
-
 export type TradeInModel = { name: string; short: string; base: number };
 
 export const TRADE_IN_MODELS: TradeInModel[] = [

@@ -1,9 +1,11 @@
 import { BRANCHES } from '@/shared/business';
-import { branchAddress, HELPLINE_DISPLAY, HELPLINE_TEL } from '@/shared/branches';
+import { useContacts } from '@/frontend/lib/contacts-context';
+import { branchAddress } from '@/shared/branches';
 import { PhoneIcon, WhatsAppIcon } from '@/frontend/components/icons';
 import { BranchChatButton } from '@/frontend/components/whatsapp/BranchChatButton';
 
 export function Act06Stores() {
+  const { helplineDisplay, helplineTel } = useContacts();
   return (
     <section id="stores" data-act="stores" className="md:min-h-screen py-16 relative px-6 md:py-24 z-10">
       <div className="max-w-site mx-auto">
@@ -11,12 +13,12 @@ export function Act06Stores() {
           <h2 className="text-4xl md:text-6xl font-bold tracking-tight text-ink mb-6">Visit a store</h2>
           <p className="text-ink-2 text-xl">We have {BRANCHES.length} branches across Surat.</p>
           <a
-            href={HELPLINE_TEL}
+            href={helplineTel}
             className="mt-6 inline-flex items-center gap-3 rounded-full border border-line bg-white px-6 py-3 text-ink shadow-sm transition-colors hover:border-lime-ink/50"
           >
             <PhoneIcon className="h-5 w-5 text-lime-ink" />
             <span className="text-sm font-semibold text-ink-3">Helpline</span>
-            <span className="text-lg font-bold tabular-nums">{HELPLINE_DISPLAY}</span>
+            <span className="text-lg font-bold tabular-nums">{helplineDisplay}</span>
           </a>
         </div>
 

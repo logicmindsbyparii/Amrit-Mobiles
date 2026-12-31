@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { prefersReducedMotion } from "@/frontend/lib/motion";
 import Image from "next/image";
-import { SHOP_TEL_LINK } from "@/frontend/lib/phone-experience-data";
+import { useContacts } from "@/frontend/lib/contacts-context";
 import { BRANCHES } from "@/shared/branches";
 
 /**
@@ -25,6 +25,7 @@ import { BRANCHES } from "@/shared/branches";
  * edge, and nothing is allowed to leave an empty band.
  */
 export function TinkerScrollHero({ totalProducts = 42 }: { totalProducts?: number }) {
+  const { helplineTel } = useContacts();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -104,7 +105,7 @@ export function TinkerScrollHero({ totalProducts = 42 }: { totalProducts?: numbe
                 <span aria-hidden>→</span>
               </Link>
               <a
-                href={SHOP_TEL_LINK}
+                href={helplineTel}
                 className="inline-flex items-center rounded-lg border-2 border-ink-4 px-7 py-3.5 text-small font-medium text-ink transition-colors duration-300 hover:border-lime-ink hover:bg-white/70"
               >
                 Call the shop

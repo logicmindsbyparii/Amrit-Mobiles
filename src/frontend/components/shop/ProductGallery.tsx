@@ -21,7 +21,8 @@ export function ProductGallery({
   images: { id: string; url: string }[];
   name: string;
   brand: string;
-  price: number;
+  /** null for a phone without a price yet: the price tag is left off. */
+  price: number | null;
   mrp: number | null;
   discount: number | null;
 }) {
@@ -89,9 +90,11 @@ export function ProductGallery({
         {/* Hidden (not unmounted) on the feature slides, whose artwork it would
             cover, and on phones, where it sat on the photo and the price is
             just below anyway. */}
-        <div ref={tagRef} className={`absolute bottom-6 left-6 max-sm:hidden sm:bottom-8 sm:left-8 ${active === 0 ? "" : "invisible"}`}>
-          <PriceTag price={price} mrp={mrp} discount={discount} />
-        </div>
+        {price !== null && (
+          <div ref={tagRef} className={`absolute bottom-6 left-6 max-sm:hidden sm:bottom-8 sm:left-8 ${active === 0 ? "" : "invisible"}`}>
+            <PriceTag price={price} mrp={mrp} discount={discount} />
+          </div>
+        )}
       </div>
 
       {images.length > 1 && (

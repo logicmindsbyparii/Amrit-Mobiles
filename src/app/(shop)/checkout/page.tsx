@@ -8,7 +8,7 @@ import { cartTotal, useCartStore } from "@/frontend/store/cart-store";
 import { useMounted } from "@/frontend/lib/use-mounted";
 import { useStoreChat, useTargetBranch } from "@/frontend/store/store-chat-store";
 import { WhatsAppIcon } from "@/frontend/components/icons";
-import { CHAT_BRANCHES, DEFAULT_BRANCH } from "@/shared/branches";
+import { useContacts } from "@/frontend/lib/contacts-context";
 import { placeOrder } from "./actions";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -26,6 +26,7 @@ export default function CheckoutPage() {
   const clear = useCartStore((s) => s.clear);
   const mounted = useMounted();
   const router = useRouter();
+  const { chatBranches, defaultBranch } = useContacts();
   const target = useTargetBranch();
   const choose = useStoreChat((s) => s.choose);
   const locate = useStoreChat((s) => s.locate);
@@ -85,7 +86,7 @@ export default function CheckoutPage() {
 
   const total = cartTotal(items);
   const count = items.reduce((n, i) => n + i.quantity, 0);
-  const branchSlug = picked ?? target?.slug ?? DEFAULT_BRANCH.slug;
+  const branchSlug = picked ?? target?.slug ?? defaultBranch.slug;
 
   // onSubmit rather than <form action>: a form action resets the fields
   // afterwards, which would wipe what the customer typed whenever we show an error.
@@ -195,7 +196,7 @@ export default function CheckoutPage() {
               )}
             </div>
             <select id="branch" value={branchSlug} onChange={(e) => setPicked(e.target.value)} className={field}>
-              {CHAT_BRANCHES.map((b) => (
+              {chatBranches.map((b) => (
                 <option key={b.slug} value={b.slug}>
                   {b.name}, {b.area}
                   {b.slug === target?.slug ? " (nearest)" : ""}

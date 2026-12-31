@@ -1,9 +1,10 @@
+import { getContacts } from "@/backend/lib/queries";
+import { contactDetails, type ContactBranch } from "@/shared/contacts";
 import {
   BRANCHES,
   BRANCH_HOURS,
   CITY,
   COUNTRY,
-  HELPLINE,
   REGION,
 } from "@/shared/branches";
 
@@ -23,9 +24,10 @@ import {
  * Nothing here is invented beyond the hours constant; a branch without a
  * confirmed number falls back to the customer helpline.
  */
-export function LocalBusinessJsonLd({ siteUrl }: { siteUrl: string }) {
+export async function LocalBusinessJsonLd({ siteUrl }: { siteUrl: string }) {
   // The helpline is the business-wide number; branches list their own.
-  const telephone = `+${HELPLINE}`;
+  const { helpline, branches } = contactDetails(await getContacts());
+  const telephone = `+${helpline}`;
 
   const openingHoursSpecification = [
     {
@@ -44,7 +46,7 @@ export function LocalBusinessJsonLd({ siteUrl }: { siteUrl: string }) {
     },
   ];
 
-  const branch = (b: (typeof BRANCHES)[number]) => ({
+  const branch = (b: ContactBranch) => ({
     "@type": "MobilePhoneStore",
     "@id": `${siteUrl}/#branch-${b.slug}`,
     name: `Amrit Mobiles — ${b.name}`,
@@ -91,7 +93,7 @@ export function LocalBusinessJsonLd({ siteUrl }: { siteUrl: string }) {
         openingHoursSpecification,
         currenciesAccepted: "INR",
         paymentAccepted: "Cash, UPI, Credit Card, Debit Card, EMI",
-        subOrganization: BRANCHES.map(branch),
+        subOrganization: branches.map(branch),
       },
       {
         "@type": "WebSite",

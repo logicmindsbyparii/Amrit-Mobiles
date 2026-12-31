@@ -131,6 +131,55 @@ model Offer {
   @@index([isActive])
 }
 
+// A phone announced before its price ("Coming Soon"). It has its own table so
+// nothing without a price can reach the catalogue, the cart or an order. When
+// the owner enters the price it is copied into Product rows, one per colour and
+// size, and launchedAt is set (src/app/admin/(protected)/coming-soon/actions.ts).
+model UpcomingPhone {
+  id          String    @id @default(cuid())
+  name        String
+  /// Its page is /product/<slug>, before and after launch.
+  slug        String    @unique
+  brand       String
+  tagline     String    @default("")
+  description String    @default("")
+  launchAt    DateTime
+  /// JSON array of colour names.
+  colours     String    @default("[]")
+  specs       String    @default("{}")
+  isActive    Boolean   @default(true)
+  showBanner  Boolean   @default(true)
+  showStrip   Boolean   @default(true)
+  /// Set once it has become a normal product.
+  launchedAt  DateTime?
+  productSlug String?
+
+  images UpcomingPhoneImage[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UpcomingPhoneImage {
+  id       String        @id @default(cuid())
+  phoneId  String
+  phone    UpcomingPhone @relation(fields: [phoneId], references: [id], onDelete: Cascade)
+  url      String
+  /// The colour it shows; empty means every colour.
+  colour   String        @default("")
+  position Int           @default(0)
+
+  @@index([phoneId])
+}
+
+// Settings the owner edits in the admin, one JSON value per key.
+// "contacts": helpline, branch and WhatsApp numbers (src/shared/contacts.ts).
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
 model AdminUser {
   id           String @id @default(cuid())
   email        String @unique

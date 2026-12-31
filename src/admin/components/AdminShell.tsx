@@ -4,15 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/app/admin/login/actions";
 import { BrandLogo } from "@/shared/BrandLogo";
-import { DashboardIcon, ProductsIcon, CategoriesIcon, OrdersIcon, OffersIcon, LogoutIcon, StoreIcon } from "./icons";
+import { DashboardIcon, ProductsIcon, CategoriesIcon, OrdersIcon, OffersIcon, LogoutIcon, StoreIcon, RocketIcon, SettingsIcon } from "./icons";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: DashboardIcon },
   { href: "/admin/orders", label: "Orders", icon: OrdersIcon },
   { href: "/admin/products", label: "Products", icon: ProductsIcon },
+  { href: "/admin/coming-soon", label: "Coming Soon", icon: RocketIcon },
   { href: "/admin/offers", label: "Offers", icon: OffersIcon },
-  { href: "/admin/categories", label: "Categories", icon: CategoriesIcon },
+  { href: "/admin/categories", label: "Categories", icon: CategoriesIcon, topBar: true },
+  { href: "/admin/settings", label: "Settings", icon: SettingsIcon, topBar: true },
 ];
+// On phones five sections fit in the bottom tabs; the rest are icons in the top bar.
+const TABS = NAV.filter((n) => !n.topBar);
+const TOP_BAR = NAV.filter((n) => n.topBar);
 
 function isActive(pathname: string, href: string) {
   return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
@@ -100,7 +105,18 @@ export function AdminShell({
         <Link href="/admin" aria-label="Admin dashboard">
           <BrandLogo variant="full" className="h-11 w-auto" />
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center">
+          {TOP_BAR.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-label={item.label}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              className={`rounded-full p-2.5 hover:bg-paper ${isActive(pathname, item.href) ? "bg-lime/20 text-lime-ink" : "text-ink-3"}`}
+            >
+              <item.icon className="h-5 w-5" />
+            </Link>
+          ))}
           <a href="/" target="_blank" rel="noopener noreferrer" className="rounded-full p-2.5 text-ink-3 hover:bg-paper" aria-label="View the shop">
             <StoreIcon className="h-5 w-5" />
           </a>
@@ -121,7 +137,7 @@ export function AdminShell({
         aria-label="Admin"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
-        {NAV.map((item) => {
+        {TABS.map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <Link

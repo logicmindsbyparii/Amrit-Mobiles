@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContacts } from '@/frontend/lib/contacts-context';
 import { BRANCHES, branchAddress, distanceKm, type Branch } from '@/shared/branches';
 import { SURAT_VIEW, TAPI_PATH, inSurat, suratXY } from '@/shared/surat-map';
 import { nearestBranch, useStoreChat } from '@/frontend/store/store-chat-store';
@@ -93,7 +94,9 @@ export function ActAbout() {
   }, []);
 
   const you = location && inSurat(location.lat, location.lng) ? suratXY(location.lat, location.lng) : null;
-  const nearestId = location ? pins.find((p) => p.branches.some((b) => b.slug === nearestBranch(location).slug))?.id : undefined;
+  const { chatBranches } = useContacts();
+  const nearest = location ? nearestBranch(location, chatBranches) : null;
+  const nearestId = nearest ? pins.find((p) => p.branches.some((b) => b.slug === nearest.slug))?.id : undefined;
   const selected = picked === undefined ? (nearestId ?? null) : picked;
   const setSelected = setPicked;
   const shown = seen || reducedMotion;

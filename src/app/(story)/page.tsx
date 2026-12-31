@@ -1,7 +1,8 @@
 import { LocalBusinessJsonLd } from "@/frontend/components/home/LocalBusinessJsonLd";
 import { Experience } from "@/frontend/components/experience/Experience";
 import { SITE_URL } from "@/shared/site";
-import { getAllPhones } from "@/backend/lib/queries";
+import { LaunchBanner } from "@/frontend/components/launch/LaunchBanner";
+import { getAllPhones, getUpcomingPhones } from "@/backend/lib/queries";
 import { PHONE_CATEGORIES, phonesForCategory, pickShowcase } from "@/shared/phone-catalog";
 
 // Cached and refreshed every 5 minutes, or at once when the catalogue changes
@@ -9,7 +10,7 @@ import { PHONE_CATEGORIES, phonesForCategory, pickShowcase } from "@/shared/phon
 export const revalidate = 300;
 
 export default async function StoryPage() {
-  const allPhones = await getAllPhones();
+  const [allPhones, upcoming] = await Promise.all([getAllPhones(), getUpcomingPhones()]);
   const trendingPhones = allPhones.filter((p) => p.stock > 0).slice(0, 8);
 
   const budgetCounts = {
@@ -32,7 +33,7 @@ export default async function StoryPage() {
           phones don't load the 3D phone. (React hoists this into <head>.) */}
       <link rel="preload" as="image" href="/images/wallpapers/samsung.webp" fetchPriority="high" media="(min-width: 768px)" />
       <LocalBusinessJsonLd siteUrl={SITE_URL} />
-      <Experience allPhones={allPhones} trendingPhones={trendingPhones} budgetCounts={budgetCounts} stats={stats} showcase={pickShowcase(allPhones)} />
+      <Experience allPhones={allPhones} trendingPhones={trendingPhones} budgetCounts={budgetCounts} stats={stats} showcase={pickShowcase(allPhones)} banner={<LaunchBanner phones={upcoming} />} />
     </>
   );
 }
