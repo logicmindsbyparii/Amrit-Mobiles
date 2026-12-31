@@ -172,6 +172,15 @@ model UpcomingPhoneImage {
   @@index([phoneId])
 }
 
+// Photos uploaded in the admin while no Vercel Blob store is connected, served
+// at /media/<id> (src/backend/lib/storage.ts).
+model StoredImage {
+  id          String   @id
+  contentType String
+  data        Bytes
+  createdAt   DateTime @default(now())
+}
+
 // Settings the owner edits in the admin, one JSON value per key.
 // "contacts": helpline, branch and WhatsApp numbers (src/shared/contacts.ts).
 model SiteSetting {

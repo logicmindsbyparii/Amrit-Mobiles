@@ -7,7 +7,7 @@ import { z } from "zod";
 import { prisma } from "@/backend/lib/prisma";
 import { requireAdminSession } from "@/backend/lib/auth";
 import { launchSizesSchema, slugify, specsFromLines, upcomingPhoneSchema } from "@/backend/lib/validation";
-import { uploadProductImage } from "@/backend/lib/storage";
+import { deleteUnusedImages, uploadProductImage } from "@/backend/lib/storage";
 import { refreshCatalog } from "@/backend/lib/catalog-cache";
 import { parseSpecs } from "@/shared/phone-catalog";
 import { parseColours } from "@/shared/upcoming";
@@ -99,6 +99,7 @@ export async function saveUpcoming(id: string | null, formData: FormData): Promi
   } else {
     await prisma.upcomingPhone.create({ data });
   }
+  await deleteUnusedImages([...saved.values()]);
   refresh();
   redirect("/admin/coming-soon");
 }
@@ -119,7 +120,10 @@ export async function toggleUpcoming(formData: FormData) {
 
 export async function deleteUpcoming(formData: FormData) {
   await requireAdminSession();
-  await prisma.upcomingPhone.delete({ where: { id: String(formData.get("id") || "") } }).catch(() => {});
+  const id = String(formData.get("id") || "");
+  const images = await prisma.upcomingPhoneImage.findMany({ where: { phoneId: id }, select: { url: true } });
+  await prisma.upcomingPhone.delete({ where: { id } }).catch(() => {});
+  await deleteUnusedImages(images.map((i) => i.url));
   refresh();
   redirect("/admin/coming-soon");
 }
