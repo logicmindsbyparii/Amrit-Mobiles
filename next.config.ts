@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    // Serve photos as they are. The hosting plan's monthly image-resizing quota
+    // ran out, and from then on every size not already cached came back as a 402
+    // and showed as a broken picture. The photos are already small WebP files,
+    // and admin uploads are shrunk in the browser (shrink-photo.ts).
+    unoptimized: true,
     remotePatterns: [
       // Seed/placeholder product photos.
       { protocol: "https", hostname: "images.unsplash.com" },
