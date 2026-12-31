@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { ImageIcon, PlusIcon } from "./icons";
-import { Card, Notice, btn, input } from "./ui";
+import { Card, Field, Notice, btn, input } from "./ui";
 import { ConfirmSubmitButton } from "./ConfirmSubmitButton";
 
 type CategoryOption = { id: string; name: string };
@@ -544,15 +544,5 @@ export function ProductForm({
         </ConfirmSubmitButton>
       </div>
     </form>
-  );
-}
-
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-ink">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-xs text-ink-3">{hint}</span>}
-    </label>
   );
 }

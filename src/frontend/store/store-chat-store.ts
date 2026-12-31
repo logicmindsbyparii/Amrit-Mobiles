@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { MouseEvent } from "react";
-import { CHAT_BRANCHES, DEFAULT_BRANCH, distanceKm, type Branch } from "@/shared/branches";
+import { useContacts } from "@/frontend/lib/contacts-context";
+import { distanceKm } from "@/shared/branches";
+import type { ChatBranch } from "@/shared/contacts";
 import { DEFAULT_CHAT_MESSAGE, branchWhatsAppLink } from "@/shared/whatsapp";
 
 // "Chat on WhatsApp" goes to the visitor's nearest branch.
@@ -33,8 +35,9 @@ type StoreChatState = {
   hydrate: () => void;
 };
 
-export function nearestBranch(location: Coords) {
-  return CHAT_BRANCHES.reduce((best, b) => (distanceKm(location, b) < distanceKm(location, best) ? b : best));
+export function nearestBranch(location: Coords, branches: ChatBranch[]) {
+  if (branches.length === 0) return null;
+  return branches.reduce((best, b) => (distanceKm(location, b) < distanceKm(location, best) ? b : best));
 }
 
 export const useStoreChat = create<StoreChatState>()((set, get) => ({
@@ -79,7 +82,7 @@ export const useStoreChat = create<StoreChatState>()((set, get) => ({
   hydrate: () => {
     try {
       const saved = JSON.parse(localStorage.getItem(CHOICE_KEY) ?? "null") as { slug: string; at: number } | null;
-      if (saved && Date.now() - saved.at < CHOICE_TTL_MS && CHAT_BRANCHES.some((b) => b.slug === saved.slug)) {
+      if (saved && Date.now() - saved.at < CHOICE_TTL_MS) {
         set({ chosenSlug: saved.slug });
       }
       const loc = JSON.parse(sessionStorage.getItem(LOCATION_KEY) ?? "null") as Coords | null;
@@ -101,11 +104,13 @@ export const useStoreChat = create<StoreChatState>()((set, get) => ({
 }));
 
 /** The branch WhatsApp buttons go to right now, or null if we don't know yet. */
-export function useTargetBranch(): Branch | null {
-  return useStoreChat((s) => {
-    if (s.chosenSlug) return CHAT_BRANCHES.find((b) => b.slug === s.chosenSlug) ?? null;
-    return s.location ? nearestBranch(s.location) : null;
-  });
+export function useTargetBranch(): ChatBranch | null {
+  const { chatBranches } = useContacts();
+  const chosenSlug = useStoreChat((s) => s.chosenSlug);
+  const location = useStoreChat((s) => s.location);
+  // A remembered store may have lost its WhatsApp number since: fall through to the nearest.
+  const chosen = chatBranches.find((b) => b.slug === chosenSlug);
+  return chosen ?? (location ? nearestBranch(location, chatBranches) : null);
 }
 
 /**
@@ -115,10 +120,11 @@ export function useTargetBranch(): Branch | null {
  * `message` may contain `{store}` for the branch name.
  */
 export function useStoreChatLink(message: string = DEFAULT_CHAT_MESSAGE) {
+  const { defaultBranch } = useContacts();
   const branch = useTargetBranch();
   const openPicker = useStoreChat((s) => s.openPicker);
   return {
-    href: branchWhatsAppLink(branch ?? DEFAULT_BRANCH, message),
+    href: branchWhatsAppLink(branch ?? defaultBranch, message),
     target: "_blank",
     rel: "noopener noreferrer",
     onClick: (e: MouseEvent<HTMLElement>) => {

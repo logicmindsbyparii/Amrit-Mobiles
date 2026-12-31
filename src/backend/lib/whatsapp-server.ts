@@ -1,5 +1,5 @@
 import "server-only";
-import { buildOrderMessage, buildWhatsAppLink, SHOP_WHATSAPP_NUMBER, type OrderMessageDetails } from "@/shared/whatsapp";
+import { buildOrderMessage, buildWhatsAppLink, type OrderMessageDetails } from "@/shared/whatsapp";
 
 export type NotifyResult = { method: "link"; url: string } | { method: "api"; sent: boolean };
 
@@ -15,7 +15,7 @@ export type NotifyResult = { method: "link"; url: string } | { method: "api"; se
 export async function notifyNewOrder(
   order: OrderMessageDetails,
   /** The chosen branch's WhatsApp number (digits with country code). */
-  toNumber: string = SHOP_WHATSAPP_NUMBER,
+  toNumber: string,
 ): Promise<NotifyResult> {
   const message = buildOrderMessage(order);
   const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;

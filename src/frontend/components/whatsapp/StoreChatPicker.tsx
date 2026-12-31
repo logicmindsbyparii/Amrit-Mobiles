@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef } from "react";
 import { WhatsAppIcon } from "@/frontend/components/icons";
 import { useLenis } from "@/frontend/components/motion/SmoothScrollProvider";
 import { nearestBranch, useStoreChat } from "@/frontend/store/store-chat-store";
-import { CHAT_BRANCHES, distanceKm } from "@/shared/branches";
+import { useContacts } from "@/frontend/lib/contacts-context";
+import { distanceKm } from "@/shared/branches";
 import { branchWhatsAppLink } from "@/shared/whatsapp";
 
 function formatKm(km: number) {
@@ -19,6 +20,7 @@ function formatKm(km: number) {
  */
 export function StoreChatPicker() {
   const { picker, status, location, closePicker, choose, locate, hydrate } = useStoreChat();
+  const { chatBranches } = useContacts();
   const lenis = useLenis();
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -49,14 +51,14 @@ export function StoreChatPicker() {
   }, [picker.open, lenis, closePicker]);
 
   const sorted = useMemo(() => {
-    const list = CHAT_BRANCHES.map((b) => ({ branch: b, km: location ? distanceKm(location, b) : null }));
+    const list = chatBranches.map((b) => ({ branch: b, km: location ? distanceKm(location, b) : null }));
     if (location) list.sort((a, b) => a.km! - b.km!);
     return list;
-  }, [location]);
+  }, [location, chatBranches]);
 
   if (!picker.open) return null;
 
-  const nearest = location ? nearestBranch(location) : null;
+  const nearest = location ? nearestBranch(location, chatBranches) : null;
   const others = nearest ? sorted.filter((s) => s.branch.slug !== nearest.slug) : sorted;
   const pick = (slug: string) => {
     choose(slug);

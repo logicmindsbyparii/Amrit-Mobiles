@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useStoreChat } from "@/frontend/store/store-chat-store";
+import { useContacts } from "@/frontend/lib/contacts-context";
 import type { Branch } from "@/shared/branches";
 import { branchWhatsAppLink } from "@/shared/whatsapp";
 
@@ -20,10 +21,11 @@ export function BranchChatButton({
   children: ReactNode;
 }) {
   const choose = useStoreChat((s) => s.choose);
-  if (!branch.phone) return null;
+  const chat = useContacts().chatBranches.find((b) => b.slug === branch.slug);
+  if (!chat) return null;
   return (
     <a
-      href={branchWhatsAppLink(branch)}
+      href={branchWhatsAppLink(chat)}
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => choose(branch.slug)}

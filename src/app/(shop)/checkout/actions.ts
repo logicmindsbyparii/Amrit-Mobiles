@@ -3,7 +3,8 @@
 import { prisma } from "@/backend/lib/prisma";
 import { checkoutSchema } from "@/backend/lib/validation";
 import { notifyNewOrder } from "@/backend/lib/whatsapp-server";
-import { CHAT_BRANCHES } from "@/shared/branches";
+import { getContacts } from "@/backend/lib/queries";
+import { contactDetails } from "@/shared/contacts";
 import { refreshCatalog } from "@/backend/lib/catalog-cache";
 
 export type CheckoutItemInput = { productId: string; quantity: number };
@@ -38,7 +39,8 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   if (input.items.length === 0) {
     return { ok: false, error: "Your cart is empty." };
   }
-  const branch = CHAT_BRANCHES.find((b) => b.slug === parsed.data.branchSlug);
+  const { chatBranches } = contactDetails(await getContacts());
+  const branch = chatBranches.find((b) => b.slug === parsed.data.branchSlug);
   if (!branch) {
     return { ok: false, error: "Choose the store you'd like to buy from." };
   }
@@ -88,7 +90,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
 
   const result = await notifyNewOrder(
     { id: order.id, customerName, phone: `+91 ${phone}`, address, items: orderItemsData, total, store: branch.name, note },
-    branch.phone,
+    branch.whatsapp,
   );
   return {
     ok: true,

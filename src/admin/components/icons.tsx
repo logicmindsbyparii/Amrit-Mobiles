@@ -186,3 +186,23 @@ export function LogoutIcon({ className = base }: IconProps) {
     </svg>
   );
 }
+
+export function RocketIcon({ className = base }: IconProps) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 15 6 12c1-4.5 5-9 14-9 0 9-4.5 13-9 14l-2-2Z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 11.5H3l3-4h3M12.5 17.5V21l4-3v-3M6 15.5c-1.5 1-2.5 4-2.5 5 1 0 4-1 5-2.5" />
+      <circle cx="14.5" cy="8.5" r="1.5" />
+    </svg>
+  );
+}
+
+export function SettingsIcon({ className = base }: IconProps) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+      <path strokeLinecap="round" d="M4 7h9m5 0h2M4 17h2m5 0h9" />
+      <circle cx="15.5" cy="7" r="2.5" />
+      <circle cx="8.5" cy="17" r="2.5" />
+    </svg>
+  );
+}

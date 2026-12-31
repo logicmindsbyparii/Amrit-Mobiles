@@ -6,21 +6,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/backend/lib/prisma";
 import { requireAdminSession } from "@/backend/lib/auth";
-import { productSchema, slugify } from "@/backend/lib/validation";
+import { productSchema, slugify, specsFromLines } from "@/backend/lib/validation";
 import { uploadProductImage } from "@/backend/lib/storage";
 import { refreshCatalog } from "@/backend/lib/catalog-cache";
-
-function parseSpecs(raw: string): Record<string, string> {
-  const specs: Record<string, string> = {};
-  for (const line of raw.split("\n")) {
-    const idx = line.indexOf(":");
-    if (idx === -1) continue;
-    const key = line.slice(0, idx).trim();
-    const value = line.slice(idx + 1).trim();
-    if (key && value) specs[key] = value;
-  }
-  return specs;
-}
 
 async function uniqueSlug(base: string, excludeId?: string) {
   let slug = slugify(base) || "product";
@@ -68,7 +56,7 @@ export async function createProduct(formData: FormData): Promise<{ error?: strin
   }
 
   const slug = await uniqueSlug(parsed.data.name);
-  const specs = JSON.stringify(parseSpecs(String(formData.get("specs") || "")));
+  const specs = JSON.stringify(specsFromLines(String(formData.get("specs") || "")));
 
   let product;
   try {
@@ -112,7 +100,7 @@ export async function updateProduct(id: string, formData: FormData): Promise<{ e
 
   const current = await prisma.product.findUniqueOrThrow({ where: { id } });
   const slug = current.name === parsed.data.name ? current.slug : await uniqueSlug(parsed.data.name, id);
-  const specs = JSON.stringify(parseSpecs(String(formData.get("specs") || "")));
+  const specs = JSON.stringify(specsFromLines(String(formData.get("specs") || "")));
 
   try {
     await prisma.product.update({

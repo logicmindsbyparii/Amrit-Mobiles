@@ -3,6 +3,8 @@ import { prisma } from "@/backend/lib/prisma";
 import type { ProductCardData } from "@/frontend/components/shop/ProductCard";
 import { HIDDEN_BRANDS, byLeadVariant, groupVariants, parseSpecs } from "@/shared/phone-catalog";
 import { CATALOG_TAG } from "@/backend/lib/catalog-cache";
+import { CONTACTS_KEY, DEFAULT_CONTACTS, parseContacts, type Contacts } from "@/shared/contacts";
+import { parseColours, type UpcomingPhoneData } from "@/shared/upcoming";
 import { parseOfferBrands, type OfferData } from "@/shared/offers";
 
 // Catalogue reads are cached (tag "catalog"): the database is in Mumbai and
@@ -62,6 +64,61 @@ export const getVisibleOffers = cached("visible-offers", async (): Promise<Offer
     endsAt: o.endsAt?.toISOString() ?? null,
   }));
 });
+
+const readContacts = cached("contacts", async (): Promise<Contacts> => {
+  const row = await prisma.siteSetting.findUnique({ where: { key: CONTACTS_KEY } });
+  return parseContacts(row?.value);
+});
+
+/**
+ * The helpline and branch numbers saved at /admin/settings. Every page needs
+ * them (root layout), so a failed read shows the built-in numbers instead of
+ * an error page.
+ */
+export async function getContacts(): Promise<Contacts> {
+  try {
+    return await readContacts();
+  } catch (err) {
+    console.error("Couldn't read the contact numbers; using the built-in ones.", err);
+    return DEFAULT_CONTACTS;
+  }
+}
+
+const readUpcomingPhones = cached("upcoming-phones", async (): Promise<UpcomingPhoneData[]> => {
+  const phones = await prisma.upcomingPhone.findMany({
+    where: { isActive: true, launchedAt: null },
+    orderBy: { launchAt: "asc" },
+    include: { images: { orderBy: { position: "asc" } } },
+  });
+  return phones.map((p) => ({
+    id: p.id,
+    name: p.name,
+    slug: p.slug,
+    brand: p.brand,
+    tagline: p.tagline,
+    description: p.description,
+    launchAt: p.launchAt.toISOString(),
+    colours: parseColours(p.colours),
+    specs: parseSpecs(p.specs),
+    showBanner: p.showBanner,
+    showStrip: p.showStrip,
+    images: p.images.map((i) => ({ id: i.id, url: i.url })),
+  }));
+});
+
+/**
+ * Visible "Coming Soon" phones, earliest launch first. Once the owner enters a
+ * price the phone is a normal product and leaves this list. The strip is on
+ * every page, so a failed read hides it rather than breaking the page.
+ */
+export async function getUpcomingPhones(): Promise<UpcomingPhoneData[]> {
+  try {
+    return await readUpcomingPhones();
+  } catch (err) {
+    console.error("Couldn't read the upcoming phones.", err);
+    return [];
+  }
+}
 
 export async function getCategories() {
   return prisma.category.findMany({ orderBy: { name: "asc" } });

@@ -26,7 +26,11 @@ export type Branch = {
   /** Street address, as the owner gave it (without city / state / PIN). */
   address: string;
   postalCode: string;
-  /** WhatsApp / phone number, digits only with country code; null if unknown. */
+  /**
+   * The branch's number, digits only with country code; null if unknown. Used
+   * for calls and WhatsApp until the owner changes them at /admin/settings, so
+   * read numbers through shared/contacts.ts, not from here.
+   */
   phone: string | null;
   /** Shop position, used to find the store nearest the visitor. */
   lat: number;
@@ -157,9 +161,6 @@ export const BRANCHES: Branch[] = [
   },
 ];
 
-/** Branches a visitor can message on WhatsApp. */
-export const CHAT_BRANCHES = BRANCHES.filter((b): b is Branch & { phone: string } => b.phone !== null);
-
 /** Branches with their own Google listing, so they can be reviewed (/review). */
 export const REVIEW_BRANCHES = BRANCHES.filter((b): b is Branch & { googlePlaceId: string } => !!b.googlePlaceId);
 
@@ -168,7 +169,7 @@ export const googleReviewUrl = (b: { googlePlaceId: string }) =>
   `https://search.google.com/local/writereview?placeid=${b.googlePlaceId}`;
 
 /** Used when nothing better is known (no JS, no location, nothing chosen): the city-centre store. */
-export const DEFAULT_BRANCH = BRANCHES.find((b) => b.slug === "ring-road-1")!;
+export const DEFAULT_BRANCH_SLUG = "ring-road-1";
 
 /** Full one-line postal address. */
 export function branchAddress(b: Branch) {
@@ -188,10 +189,8 @@ export function distanceKm(from: { lat: number; lng: number }, to: { lat: number
 /** Assumed until the owner confirms. Mirrored in the copy shown to visitors. */
 export const BRANCH_HOURS = { opens: "10:00", closes: "21:00", days: "Mon–Sun" };
 
-/** Customer helpline for calls, separate from the branches' WhatsApp numbers. */
-export const HELPLINE = "918000224433";
-export const HELPLINE_DISPLAY = "+91 80002 24433";
-export const HELPLINE_TEL = `tel:+${HELPLINE}`;
+/** Customer helpline until the owner changes it at /admin/settings (see shared/contacts.ts). */
+export const DEFAULT_HELPLINE = "918000224433";
 
 export const CITY = "Surat";
 export const REGION = "Gujarat";

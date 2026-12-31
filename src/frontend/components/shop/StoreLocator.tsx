@@ -1,7 +1,10 @@
+"use client";
+
 import { Reveal } from "@/frontend/components/motion/Reveal";
 import { WhatsAppIcon } from "@/frontend/components/icons";
 import { BranchChatButton } from "@/frontend/components/whatsapp/BranchChatButton";
-import { BRANCHES, BRANCH_HOURS, branchAddress } from "@/shared/branches";
+import { useContacts } from "@/frontend/lib/contacts-context";
+import { BRANCH_HOURS, branchAddress } from "@/shared/branches";
 
 // Branch data lives in @/shared/branches — the homepage emits LocalBusiness
 // JSON-LD from the same list, and a store list that disagrees with its own
@@ -29,6 +32,7 @@ function PhoneIcon({ className = "w-4 h-4" }: { className?: string }) {
 }
 
 export function StoreLocator() {
+  const { branches } = useContacts();
   return (
     <section id="stores" className="mx-auto max-w-site scroll-mt-24 px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
       <Reveal>
@@ -38,14 +42,14 @@ export function StoreLocator() {
           </span>
           <h2 className="text-3xl font-bold text-ink sm:text-4xl">Find us across Surat</h2>
           <p className="mt-3 text-xs font-semibold leading-relaxed text-ink-3 sm:text-sm">
-            {BRANCHES.length} counters across the city — same sealed stock, same printed GST bill, same 10-minute EMI
+            {branches.length} counters across the city — same sealed stock, same printed GST bill, same 10-minute EMI
             desk at every one.
           </p>
         </div>
       </Reveal>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {BRANCHES.map((b, i) => (
+        {branches.map((b, i) => (
           <Reveal key={b.slug} delay={i * 0.05}>
             <div className="group flex h-full flex-col rounded-lg border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-lime hover:shadow-sh-1 ">
               <div className="flex items-start gap-3">

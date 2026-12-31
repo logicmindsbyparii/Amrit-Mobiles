@@ -48,7 +48,7 @@ export function MobileBuyBar({
   return (
     <div
       ref={ref}
-      className="fixed inset-x-0 bottom-16 z-30 border-t border-line bg-white/95 px-4 py-3 backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-[calc(4rem+var(--launch-strip-h,0px))] z-30 border-t border-line bg-white/95 px-4 py-3 backdrop-blur-md md:hidden"
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-paper">

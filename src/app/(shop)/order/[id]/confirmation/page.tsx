@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/backend/lib/prisma";
-import { buildOrderMessage, buildWhatsAppLink, orderRef, SHOP_WHATSAPP_NUMBER } from "@/shared/whatsapp";
-import { CHAT_BRANCHES } from "@/shared/branches";
+import { buildOrderMessage, buildWhatsAppLink, orderRef } from "@/shared/whatsapp";
+import { getContacts } from "@/backend/lib/queries";
+import { contactDetails } from "@/shared/contacts";
 import { WhatsAppIcon } from "@/frontend/components/icons";
 
 /**
@@ -22,9 +23,10 @@ export default async function OrderConfirmationPage({
   const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
   if (!order) notFound();
 
-  const branch = CHAT_BRANCHES.find((b) => b.slug === (order.branch ?? store));
+  const { chatBranches, defaultBranch } = contactDetails(await getContacts());
+  const branch = chatBranches.find((b) => b.slug === (order.branch ?? store));
   const whatsappLink = buildWhatsAppLink(
-    branch?.phone ?? SHOP_WHATSAPP_NUMBER,
+    (branch ?? defaultBranch).whatsapp,
     buildOrderMessage({
       id: order.id,
       customerName: order.customerName,

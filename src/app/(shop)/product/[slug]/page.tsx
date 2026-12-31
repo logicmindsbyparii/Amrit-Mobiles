@@ -2,7 +2,9 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProductBySlug, getVisibleOffers } from "@/backend/lib/queries";
+import { getProductBySlug, getUpcomingPhones, getVisibleOffers } from "@/backend/lib/queries";
+import { UpcomingPhonePage } from "@/frontend/components/launch/UpcomingPhonePage";
+import { launchDay } from "@/shared/upcoming";
 import { ProductOffers } from "@/frontend/components/shop/ProductOffers";
 import { offersFor } from "@/shared/offers";
 import { AddToCartPanel } from "@/frontend/components/shop/AddToCartPanel";
@@ -25,13 +27,23 @@ export async function generateStaticParams() {
 // Metadata and the page share one database read.
 const loadProduct = cache(getProductBySlug);
 
+/** A phone announced without a price lives at the same address until it is one of the products. */
+const loadUpcoming = async (slug: string) => (await getUpcomingPhones()).find((p) => p.slug === slug);
+
 /** The four specs shoppers compare first, when the product has them. */
 const HIGHLIGHTS = ["Display", "Processor", "Rear camera", "Battery"];
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const product = await loadProduct(slug);
-  if (!product) return {};
+  if (!product) {
+    const upcoming = await loadUpcoming(slug);
+    if (!upcoming) return {};
+    return {
+      title: `${upcoming.name}: launching ${launchDay(upcoming.launchAt)} — Amrit Mobiles`,
+      description: `${upcoming.name} is coming to Amrit Mobiles, Surat. ${upcoming.tagline || "Price announced at launch."}`.slice(0, 160),
+    };
+  }
   return {
     title: `${product.name} — Amrit Mobiles`,
     description: product.description.slice(0, 160),
@@ -45,7 +57,11 @@ export default async function ProductPage({
 }) {
   const { slug } = await params;
   const [product, allOffers] = await Promise.all([loadProduct(slug), getVisibleOffers()]);
-  if (!product) notFound();
+  if (!product) {
+    const upcoming = await loadUpcoming(slug);
+    if (!upcoming) notFound();
+    return <UpcomingPhonePage phone={upcoming} />;
+  }
 
   const discount =
     product.mrp && product.mrp > product.price
